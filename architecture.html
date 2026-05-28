@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIT2081 - The 4-Layer Android Architecture</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --correct: #22c55e;
+            --incorrect: #ef4444;
+            --correct-bg: #dcfce7;
+            --correct-text: #14532d;
+            --correct-feedback-bg: #f0fdf4;
+            --correct-feedback-text: #166534;
+            --incorrect-bg: #fee2e2;
+            --incorrect-text: #7f1d1d;
+            --incorrect-feedback-bg: #fef2f2;
+            --incorrect-feedback-text: #991b1b;
+            --option-hover-bg: #f5f3ff;
+            --pre-bg: #0f172a;
+            --pre-text: #f8fafc;
+            --accent: #8b5cf6;
+            --accent-light: #ede9fe;
+        }
+
+        body.dark-theme {
+            --primary: #818cf8;
+            --primary-hover: #6366f1;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-light: #94a3b8;
+            --border: #334155;
+            --correct: #4ade80;
+            --incorrect: #f87171;
+            --correct-bg: #064e3b;
+            --correct-text: #a7f3d0;
+            --correct-feedback-bg: #022c22;
+            --correct-feedback-text: #6ee7b7;
+            --incorrect-bg: #7f1d1d;
+            --incorrect-text: #fecaca;
+            --incorrect-feedback-bg: #450a0a;
+            --incorrect-feedback-text: #fca5a5;
+            --option-hover-bg: #2e3b52;
+            --pre-bg: #090d16;
+            --pre-text: #f1f5f9;
+            --accent: #a78bfa;
+            --accent-light: #312e81;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            padding: 10px 0;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 10px;
+            right: 0;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            color: var(--text);
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .theme-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .nav-tab {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-tab:hover {
+            color: var(--primary);
+            background-color: var(--option-hover-bg);
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            background-color: var(--option-hover-bg);
+            border-bottom: 2px solid var(--primary);
+            border-radius: 6px 6px 0 0;
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        h2 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-top: 0;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+
+        pre {
+            background-color: var(--pre-bg);
+            color: var(--pre-text);
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: "Fira Code", Consolas, Monaco, monospace;
+            font-size: 0.9rem;
+            margin: 15px 0;
+            border: 1px solid var(--border);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        code {
+            font-family: "Fira Code", Consolas, Monaco, monospace;
+            font-size: 0.9rem;
+            background-color: var(--option-hover-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--primary);
+        }
+
+        pre code {
+            padding: 0;
+            background-color: transparent;
+            color: inherit;
+            font-size: inherit;
+        }
+
+        /* Flow diagram styled boxes */
+        .diagram-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin: 25px 0;
+            padding: 20px;
+            background: var(--option-hover-bg);
+            border-radius: 12px;
+            border: 1px dashed var(--primary);
+        }
+
+        .diagram-node {
+            width: 80%;
+            max-width: 320px;
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            border: 2px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+        }
+
+        .diagram-node:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .node-ui {
+            background: var(--card-bg);
+            border-color: #f59e0b; /* Amber */
+            color: #d97706;
+        }
+        body.dark-theme .node-ui { color: #fbbf24; }
+
+        .node-vm {
+            background: var(--card-bg);
+            border-color: #3b82f6; /* Blue */
+            color: #2563eb;
+        }
+        body.dark-theme .node-vm { color: #60a5fa; }
+
+        .node-repo {
+            background: var(--card-bg);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .node-dao {
+            background: var(--card-bg);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .node-db {
+            background: var(--card-bg);
+            border-color: #10b981; /* Emerald */
+            color: #059669;
+        }
+        body.dark-theme .node-db { color: #34d399; }
+
+        .diagram-arrow {
+            font-size: 1.25rem;
+            color: var(--text-light);
+            font-weight: bold;
+        }
+
+        /* Flow list styling */
+        .flow-step {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 12px;
+            align-items: flex-start;
+        }
+
+        .flow-step-num {
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+
+        .flow-step-desc {
+            font-size: 0.95rem;
+        }
+
+        .flow-step-desc strong {
+            color: var(--primary);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-right: 5px;
+            text-transform: uppercase;
+        }
+
+        .badge-suspend {
+            background-color: var(--incorrect-feedback-bg);
+            color: var(--incorrect-text);
+            border: 1px solid var(--incorrect-bg);
+        }
+
+        .badge-flow {
+            background-color: var(--correct-feedback-bg);
+            color: var(--correct-text);
+            border: 1px solid var(--correct-bg);
+        }
+
+        .badge-stateflow {
+            background-color: var(--accent-light);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .note-box {
+            background-color: var(--option-hover-bg);
+            border-left: 4px solid var(--primary);
+            padding: 12px 18px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg id="theme-toggle-dark-icon" class="theme-icon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+            <svg id="theme-toggle-light-icon" class="theme-icon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" style="display: none;"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.46 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 100 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+        </button>
+        <h1>FIT2081 Architecture Guide</h1>
+        <p style="color: var(--text-light)">Deep-Dive into Android Clean Architecture</p>
+    </header>
+
+    <nav class="nav-tabs">
+        <a href="fit2081quiz.html" class="nav-tab">Practice Quiz</a>
+        <a href="architecture.html" class="nav-tab active">Architecture Reference</a>
+        <a href="openfda.html" class="nav-tab">OpenFDA Lookup</a>
+        <a href="gemini.html" class="nav-tab">Gemini AI</a>
+    </nav>
+
+    <main>
+        <section class="section-card">
+            <h2>The 4-Layer Architecture</h2>
+            <p>In modern Android development (recommended by Google), code is structured using clean architecture principles split across 4 distinct layers. Each layer has a specific set of duties and <strong>only communicates with the layer directly below it</strong>. UI screens never access Room DAOs directly, and DAOs have zero awareness of the presentation views.</p>
+            
+            <div class="diagram-container">
+                <div class="diagram-node node-ui">UI (Composable Screen)</div>
+                <div class="diagram-arrow">↓</div>
+                <div class="diagram-node node-vm">ViewModel (UI State & Scope)</div>
+                <div class="diagram-arrow">↓</div>
+                <div class="diagram-node node-repo">Repository (Data Abstraction)</div>
+                <div class="diagram-arrow">↓</div>
+                <div class="diagram-node node-dao">DAO (SQL Queries Mapping)</div>
+                <div class="diagram-arrow">↓</div>
+                <div class="diagram-node node-db">Room Database (SQLite)</div>
+            </div>
+            
+            <div class="note-box">
+                <strong>Key Architectural Rule:</strong> One-way downward dependency flow. A lower layer never calls functions from the layer above it. This makes elements modular, testable, and reusable.
+            </div>
+        </section>
+
+        <section class="section-card">
+            <h2>Layer 1 — Room Database & Entities</h2>
+            <p>The database tier is defined by a central database class and individual entity objects representing relational database tables.</p>
+            
+            <h3>1. AppDatabase.kt</h3>
+            <p>Defines what tables exist and what version the schema is on. It is declared as an abstract class inheriting from <code>RoomDatabase</code>:</p>
+            <pre><code>@Database(
+    entities = [Patient::class, Medication::class, Symptom::class, MedCoachTip::class],
+    version = 3
+)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun patientDao(): PatientDAO
+    abstract fun medicationDao(): MedicationDAO
+    // ...
+}</code></pre>
+
+            <h3>2. Entity Declarations</h3>
+            <p>Each entity is represented by a Kotlin data class mapped to a database table. Fields represent columns:</p>
+            <pre><code>@Entity(tableName = "patients")
+class Patient(
+    @PrimaryKey val patientId: String,  // column: patientId (unique primary key)
+    val phoneNumber: String,             // column: phoneNumber
+    val name: String,                    // column: name
+    val password: String                 // column: password
+)</code></pre>
+            
+            <p><strong>Cascading Deletes:</strong> Subordinate entities like <code>Medication</code> and <code>Symptom</code> define a Foreign Key pointing back to the <code>Patient</code>'s <code>patientId</code>. If the parent <code>Patient</code> record is deleted, their medications/symptoms are automatically deleted via <code>onDelete = ForeignKey.CASCADE</code>.</p>
+            <p><strong>Singleton Access:</strong> Room instantiation is resource-heavy. It uses a singleton pattern (<code>getDatabase()</code>) ensuring only a single instance of the database helper is created in memory, which prevents concurrency exceptions.</p>
+        </section>
+
+        <section class="section-card">
+            <h2>Layer 2 — DAOs (Data Access Objects)</h2>
+            <p>DAOs are pure interfaces declaring how the application queries database tables. Room compiles this declaration to generate actual SQL code.</p>
+            <pre><code>@Dao
+interface MedicationDAO {
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertMedication(medication: Medication)  // Generates INSERT SQL
+
+    @Query("SELECT * FROM medications WHERE patientId = :patientId ORDER BY time ASC")
+    fun getMedicationsForPatient(patientId: String): Flow&lt;List&lt;Medication&gt;&gt;
+
+    @Query("UPDATE medications SET isTaken = :taken, lastTakenDate = :date WHERE id = :medicationId")
+    suspend fun markTaken(medicationId: Int, taken: Boolean, date: String)
+}</code></pre>
+
+            <div style="margin-top: 15px;">
+                <p><span class="badge badge-suspend">suspend</span> Functions that write to, edit, or delete database elements are declared as suspend functions. They are asynchronous and must run inside a coroutine context, ensuring database queries do not run on the main main-thread (which would freeze the UI).</p>
+                <p><span class="badge badge-flow">Flow&lt;T&gt;</span> Read queries return a Kotlin Flow. Flow is a live data stream. Every time the underlying SQLite database changes, the Flow automatically emits the new list, prompting instant reactive UI recomposition.</p>
+            </div>
+        </section>
+
+        <section class="section-card">
+            <h2>Layer 3 — Repository</h2>
+            <p>The Repository acts as the single source of truth for a data domain. It wraps the DAO layer and serves as the data gateway for the ViewModel.</p>
+            <pre><code>class MedicationRepository(context: Context) {
+
+    private val medicationDAO = AppDatabase.getDatabase(context).medicationDao()
+
+    suspend fun insertMedication(medication: Medication) {
+        medicationDAO.insertMedication(medication)  // Delegates down to DAO
+    }
+
+    fun getMedicationsForPatient(patientId: String): Flow&lt;List&lt;Medication&gt;&gt; =
+        medicationDAO.getMedicationsForPatient(patientId)
+
+    suspend fun markTaken(medicationId: Int, taken: Boolean, date: String) {
+        medicationDAO.markTaken(medicationId, taken, date)
+    }
+}</code></pre>
+            <p><strong>Clean Abstraction Boundary:</strong> Although it mostly delegates actions directly to the DAO, it shields the ViewModel from data source internals. If you switch from local storage to network endpoints later, only this Repository changes—your ViewModels and Composable screens stay intact.</p>
+        </section>
+
+        <section class="section-card">
+            <h2>Layer 4 — ViewModel</h2>
+            <p>The ViewModel handles presentation logic and holds UI state. It interfaces directly with Composable screens.</p>
+            
+            <h3>1. Coroutine Scope Launching</h3>
+            <p>Launches coroutines for suspend methods using the ViewModel's scope:</p>
+            <pre><code>fun markTaken(medicationId: Int, taken: Boolean) = viewModelScope.launch {
+    repository.markTaken(medicationId, taken, todayString())
+}</code></pre>
+            <p><code>viewModelScope.launch</code> ensures that if a screen is navigated away from and the ViewModel is cleared, running tasks cancel automatically, preventing memory leaks.</p>
+
+            <h3>2. State Exposition with StateFlow</h3>
+            <p>Exposes UI state read-only properties while maintaining read-write parameters privately:</p>
+            <pre><code>private val _drugLookupState = MutableStateFlow&lt;DrugLookupState&gt;(DrugLookupState.Idle)
+val drugLookupState: StateFlow&lt;DrugLookupState&gt; = _drugLookupState</code></pre>
+            <p>This enforces unidirectional data flow: the UI screen observes state emissions but is prevented from modifying state directly outside ViewModel calls.</p>
+            
+            <p><strong>Config Resilience:</strong> Unlike Activities, ViewModels survive screen orientation changes. State variables do not reset when a device is rotated.</p>
+        </section>
+
+        <section class="section-card">
+            <h2>End-to-End Execution Flow</h2>
+            <p>Here is what happens when a user taps "Mark as taken" on a medication item in the UI:</p>
+            
+            <div class="flow-step">
+                <div class="flow-step-num">1</div>
+                <div class="flow-step-desc">User triggers checkbox action in <code>HomeScreen.kt</code>'s <code>onCheckedChange</code> callback.</div>
+            </div>
+            <div class="flow-step">
+                <div class="flow-step-num">2</div>
+                <div class="flow-step-desc">The UI triggers the action: <code>medicationViewModel.markTaken(med.id, checked)</code>.</div>
+            </div>
+            <div class="flow-step">
+                <div class="flow-step-num">3</div>
+                <div class="flow-step-desc"><code>MedicationViewModel</code> receives it and launches a coroutine via <strong><code>viewModelScope.launch</code></strong>.</div>
+            </div>
+            <div class="flow-step">
+                <div class="flow-step-num">4</div>
+                <div class="flow-step-desc">Inside the coroutine, <code>repository.markTaken(...)</code> is called on the background dispatcher pool.</div>
+            </div>
+            <div class="flow-step">
+                <div class="flow-step-num">5</div>
+                <div class="flow-step-desc">The <code>MedicationDAO</code> receives the call and executes an <code>UPDATE</code> SQL operation on the Room thread.</div>
+            </div>
+            <div class="flow-step">
+                <div class="flow-step-num">6</div>
+                <div class="flow-step-desc">Room detects that the database state changed and emits the new list through the <strong><code>Flow&lt;List&lt;Medication&gt;&gt;</code></strong> read pipeline.</div>
+            </div>
+            <div class="flow-step">
+                <div class="flow-step-num">7</div>
+                <div class="flow-step-desc">The UI observing that Flow via <code>collectAsState()</code> receives the updated list emission.</div>
+            </div>
+            <div class="flow-step">
+                <div class="flow-step-num">8</div>
+                <div class="flow-step-desc">Compose performs a <strong>recomposition</strong>, updating the checkbox visual state.</div>
+            </div>
+        </section>
+
+        <section class="section-card">
+            <h2>The DatabaseSeeder</h2>
+            <p>The seeder is a background helper that populates initial lookup tables from asset files on the first launch of the app.</p>
+            <pre><code>lifecycleScope.launch(Dispatchers.IO) {
+    DatabaseSeeder(applicationContext).seedIfNeeded()
+}</code></pre>
+            <p>It checks a <code>SharedPreferences</code> flag named <code>db_seeded</code>. If the flag evaluates to <code>false</code>, the utility reads database assets (e.g. CSV records) and populates the database using the repositories. Once successfully finished, it toggles <code>db_seeded</code> to <code>true</code> to prevent redundant seed triggers on subsequent app opens.</p>
+        </section>
+    </main>
+</div>
+
+<script>
+    // Theme Management
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+    const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+    // Check system preference or localStorage
+    if (localStorage.getItem('color-theme') === 'dark' || 
+        (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.body.classList.add('dark-theme');
+        themeToggleLightIcon.style.display = 'block';
+        themeToggleDarkIcon.style.display = 'none';
+    } else {
+        document.body.classList.remove('dark-theme');
+        themeToggleLightIcon.style.display = 'none';
+        themeToggleDarkIcon.style.display = 'block';
+    }
+
+    themeToggleBtn.addEventListener('click', function() {
+        if (document.body.classList.contains('dark-theme')) {
+            document.body.classList.remove('dark-theme');
+            localStorage.setItem('color-theme', 'light');
+            themeToggleLightIcon.style.display = 'none';
+            themeToggleDarkIcon.style.display = 'block';
+        } else {
+            document.body.classList.add('dark-theme');
+            localStorage.setItem('color-theme', 'dark');
+            themeToggleLightIcon.style.display = 'block';
+            themeToggleDarkIcon.style.display = 'none';
+        }
+    });
+</script>
+
+</body>
+</html>

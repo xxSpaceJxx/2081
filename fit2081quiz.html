@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIT2081 Android & Kotlin Practice Exam</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --correct: #22c55e;
+            --incorrect: #ef4444;
+            --correct-bg: #dcfce7;
+            --correct-text: #14532d;
+            --correct-feedback-bg: #f0fdf4;
+            --correct-feedback-text: #166534;
+            --incorrect-bg: #fee2e2;
+            --incorrect-text: #7f1d1d;
+            --incorrect-feedback-bg: #fef2f2;
+            --incorrect-feedback-text: #991b1b;
+            --option-hover-bg: #f5f3ff;
+            --pre-bg: #0f172a;
+            --pre-text: #f8fafc;
+        }
+
+        body.dark-theme {
+            --primary: #818cf8;
+            --primary-hover: #6366f1;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-light: #94a3b8;
+            --border: #334155;
+            --correct: #4ade80;
+            --incorrect: #f87171;
+            --correct-bg: #064e3b;
+            --correct-text: #a7f3d0;
+            --correct-feedback-bg: #022c22;
+            --correct-feedback-text: #6ee7b7;
+            --incorrect-bg: #7f1d1d;
+            --incorrect-text: #fecaca;
+            --incorrect-feedback-bg: #450a0a;
+            --incorrect-feedback-text: #fca5a5;
+            --option-hover-bg: #2e3b52;
+            --pre-bg: #090d16;
+            --pre-text: #f1f5f9;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            padding: 10px 0;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 10px;
+            right: 0;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            color: var(--text);
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .theme-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .nav-tab {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-tab:hover {
+            color: var(--primary);
+            background-color: var(--option-hover-bg);
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            background-color: var(--option-hover-bg);
+            border-bottom: 2px solid var(--primary);
+            border-radius: 6px 6px 0 0;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .quiz-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .progress {
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.875rem;
+            margin-bottom: 0;
+        }
+
+        .quiz-status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .score-tracker {
+            display: flex;
+            gap: 12px;
+        }
+
+        .correct-stat, .incorrect-stat {
+            display: inline-block;
+            font-weight: 600;
+            font-size: 0.875rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            transition: transform 0.2s ease;
+        }
+
+        .correct-stat {
+            color: var(--correct);
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+
+        .incorrect-stat {
+            color: var(--incorrect);
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+
+        .pop-animation {
+            animation: pop 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+
+        .question {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        pre {
+            background-color: var(--pre-bg);
+            color: var(--pre-text);
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: "Fira Code", Consolas, Monaco, monospace;
+            font-size: 0.9rem;
+            margin: 15px 0;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 20px 0;
+        }
+
+        .option-item {
+            margin-bottom: 12px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 14px 20px;
+            background-color: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+            color: var(--text);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background-color: var(--option-hover-bg);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .option-btn.selected-correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct);
+            color: var(--correct-text);
+            font-weight: 600;
+        }
+
+        .option-btn.selected-incorrect {
+            background-color: var(--incorrect-bg);
+            border-color: var(--incorrect);
+            color: var(--incorrect-text);
+            font-weight: 600;
+        }
+
+        .option-btn.reveal-correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct);
+            color: var(--correct-text);
+        }
+
+        .feedback-box {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.95rem;
+            display: none;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .feedback-box.correct {
+            display: block;
+            background-color: var(--correct-feedback-bg);
+            border-left: 4px solid var(--correct);
+            color: var(--correct-feedback-text);
+        }
+
+        .feedback-box.incorrect {
+            display: block;
+            background-color: var(--incorrect-feedback-bg);
+            border-left: 4px solid var(--incorrect);
+            color: var(--incorrect-feedback-text);
+        }
+
+        .nav-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .primary-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .primary-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .primary-btn:disabled {
+            background-color: var(--border);
+            color: var(--text-light);
+            cursor: not-allowed;
+        }
+
+        #results-screen {
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">
+            <!-- Moon icon (shows in light theme, toggles to dark theme) -->
+            <svg id="theme-toggle-dark-icon" class="theme-icon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+            <!-- Sun icon (shows in dark theme, toggles to light theme) -->
+            <svg id="theme-toggle-light-icon" class="theme-icon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" style="display: none;"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.46 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 100 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+        </button>
+        <h1>Android & Kotlin Review Deck</h1>
+        <p style="color: var(--text-light)">Interactive Practice Examination</p>
+    </header>
+
+    <nav class="nav-tabs">
+        <a href="fit2081quiz.html" class="nav-tab active">Practice Quiz</a>
+        <a href="architecture.html" class="nav-tab">Architecture Reference</a>
+        <a href="openfda.html" class="nav-tab">OpenFDA Lookup</a>
+        <a href="gemini.html" class="nav-tab">Gemini AI</a>
+    </nav>
+
+    <main id="quiz-window">
+        <div id="game-container" class="quiz-card">
+            <div class="quiz-status-bar">
+                <div id="progress-indicator" class="progress">Question 1 of 25</div>
+                <div id="score-tracker" class="score-tracker">
+                    <span class="correct-stat">✓ <span id="correct-count">0</span></span>
+                    <span class="incorrect-stat">✗ <span id="incorrect-count">0</span></span>
+                </div>
+            </div>
+            <div id="question-text" class="question">Loading question data...</div>
+            <div id="code-snippet-container"></div>
+            <ul id="options-container" class="options-list"></ul>
+            <div id="explanation-container" class="feedback-box"></div>
+            <div class="nav-actions">
+                <button id="next-btn" class="primary-btn" disabled>Next Question</button>
+            </div>
+        </div>
+
+        <div id="results-screen" class="quiz-card" style="display: none;">
+            <h2>Quiz Evaluation Complete!</h2>
+            <p>Your overall accuracy score:</p>
+            <div id="final-score" class="score-display">0 / 0</div>
+            <p id="performance-summary" style="color: var(--text-light); margin-bottom: 25px;"></p>
+            <button id="restart-btn" class="primary-btn">Restart Examination</button>
+        </div>
+    </main>
+</div>
+
+<script>
+    const quizData = [
+        // --- ORIGINAL 10 QUESTIONS ---
+        {
+            question: "The following Kotlin function takes in a Boolean parameter as input and returns different strings depending on the input:\n\nWhich of the following is true regarding the code above?",
+            code: `fun getStatusMessage(status: Boolean): String {\n    var receivedStatus = status\n    if (receivedStatus = true) {\n        return "Status is true!"\n    } else {\n        return "Status is false!"\n    }\n}\n\nfun main() {\n    println(getStatusMessage(false))\n}`,
+            options: [
+                "The code will fail to compile because invalid syntax has been used.",
+                "The code will compile and work as expected, printing \"Status is false!\".",
+                "The code will compile, but it will always print \"Status is true!\"."
+            ],
+            correctIndex: 0,
+            explanation: "In Kotlin, the single equals sign (=) is an assignment operator, which returns Unit. Because a conditional statement if explicitly requires a Boolean evaluation pattern, the code will fail compile-time syntax checks entirely."
+        },
+        {
+            question: "Consider the following implementation of a Jetpack Compose composable that shows a button and increments a counter when it is clicked:\n\nWhich of the following statements is false?",
+            code: `@Composable\nfun Counter() {\n    var count by remember { mutableStateOf(0) }\n    Column(horizontalAlignment = Alignment.CenterHorizontally) {\n        Text("Count: $count")\n        Button(onClick = { count++ }) {\n            Text("Increment")\n        }\n    }\n}`,
+            options: [
+                "The Button composable will not be recomposed when the count state changes as the text it is displaying does not change as a result.",
+                "The remember function ensures that the count state persists across recompositions of the Counter composable, maintaining its value.",
+                "If the current instance of Counter is replaced by a new instance, the value of count will be reset to the initial value of 0."
+            ],
+            correctIndex: 0,
+            explanation: "When state changes inside an execution tree, the containing scope is entirely reassessed. The nested button widget lambda undergoes recalculation dependencies regardless of whether its explicit text node mutates directly."
+        },
+        {
+            question: "Consider the following Android activity implementation which overrides the onStart() and onCreate() lifecycle methods:\n\nBased on the Android activity lifecycle, which one of the following statements is false?",
+            code: `class MainActivity : ComponentActivity() {\n    override fun onStart() {\n        super.onStart()\n    }\n\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        enableEdgeToEdge()\n        setContent { /* ... */ }\n    }\n}`,
+            options: [
+                "Skipping the call to super.onStart() can interfere with Android's ability to manage MainActivity state correctly.",
+                "The onStart() function is called before the onCreate() function since it is defined before onCreate().",
+                "onStart() is the final lifecycle method called before the activity becomes visible and interactive to the user."
+            ],
+            correctIndex: 1,
+            explanation: "The physical order of defined functions inside source code files does not alter the execution pipeline managed by the Android operating system framework. `onCreate()` always precedes `onStart()`."
+        },
+        {
+            question: "Which of the following statements about NavHostController and NavHost is true?",
+            options: [
+                "A BottomBar is required when using a NavHostController and NavHost for navigation in an Android activity.",
+                "The NavController manages navigation between the activity's composables, while the NavHost displays the composables based on the current navigation state.",
+                "According to typical implementations, the NavHost is responsible for managing navigation actions and displaying composables."
+            ],
+            correctIndex: 1,
+            explanation: "The NavController functions as the central system controller routing programmatic workflows and tracks the backstack history. The NavHost functions explicitly as the decorative canvas widget parsing those states to swap physical components."
+        },
+        {
+            question: "Consider the following Jetpack Compose code, where MainActivity displays a counter and a button that increments the counter value using a ViewModel:\n\nWhich one of the following statements is incorrect?",
+            code: `class MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        setContent {\n            val viewModel: CounterViewModel = viewModel()\n            CounterScreen(viewModel)\n        }\n    }\n}\n\nclass CounterViewModel : ViewModel() {\n    var count by mutableStateOf(0)\n    fun increment() { count++ }\n}`,
+            options: [
+                "The CounterViewModel survives configuration changes like screen rotation, preserving the state of count.",
+                "The viewModel() function creates a new CounterViewModel instance every time the screen recomposes.",
+                "The lifecycle of the CounterViewModel instance used in MainActivity is scoped to the lifecycle of that activity."
+            ],
+            correctIndex: 1,
+            explanation: "The `viewModel()` delegate acts as a recovery lookup tool. It queries cache buckets attached to the architectural host scope; hence it safely intercepts previously allocated objects across structural recompositions."
+        },
+        {
+            question: "Consider an Android app using Room to manage a database of User entities. A User data class and a UserDao interface with methods have both been defined to interact with the database. Which of the following statements about Room in this context is false?",
+            options: [
+                "The Room library provides an abstraction layer over SQLite, making it easier to work with databases.",
+                "SQL queries need to be manually written for creating tables and performing CRUD operations when using Room.",
+                "Room performs compile-time checks of SQL queries, which helps to ensure errors are caught earlier on."
+            ],
+            correctIndex: 1,
+            explanation: "Room completely eliminates manual relational table instantiation boilerplate statements via automated structure processing mapped directly out of `@Entity` definitions and basic database modifiers such as `@Insert` or `@Delete`."
+        },
+        {
+            question: "Which of the following statements about Android networking with the use of the Retrofit library is most accurate?",
+            options: [
+                "A local Android application can use Retrofit to access a Room database that is hosted on a remote web server.",
+                "Retrofit is able to automatically convert HTTP responses it receives from a web server into Kotlin data classes on its own.",
+                "Although Retrofit efficiently manages handling network requests in the background, we can still perform them in the foreground."
+            ],
+            correctIndex: 2,
+            explanation: "While highly discouraged due to main thread hazards that risk freezing the application UI, Retrofit technically allows configurations to execute data transmissions directly within the synchronous foreground scope."
+        },
+        {
+            question: "Consider the following Jetpack Compose code, where a composable named TaskScreen displays some text showing the current state of a task, and a button that simulates starting some form of processing of the task in a coroutine:\n\nWhich of the following statements about the execution of code in TaskScreen is correct?",
+            code: `Button(onClick = {\n    scope.launch {\n        status = "Task Started!"\n        withContext(Dispatchers.IO) {\n            delay(5000) // Simulate task processing\n        }\n        withContext(Dispatchers.Main) {\n            status = "Task Done!"\n        }\n    }\n    status = "Processing..."\n})`,
+            options: [
+                "The value of status will be updated to \"Task Started\", then \"Processing...\" and lastly \"Task Done\", but only after the coroutine has completed.",
+                "The updating of the value of status to \"Task Done!\" does not happen immediately after the button click although it is to be run on the main thread.",
+                "The value of status will be updated to \"Processing...\" only after the task is done as this update is done outside the coroutine."
+            ],
+            correctIndex: 1,
+            explanation: "Coroutine builder launches operate strictly non-blocking. The line executing `status = \"Processing...\"` fires immediately on the main system thread right after scheduling the background task payload queue, which introduces the intentional suspension delay."
+        },
+        {
+            question: "Which of the following statements regarding Android app architecture is true?",
+            options: [
+                "State hoisting allows dependency injection in composables to be achieved.",
+                "In MVVM architecture, the state of the Model is the source of truth for the ViewModel.",
+                "The use of MutableStateFlow is required when using MVVM architecture."
+            ],
+            correctIndex: 1,
+            explanation: "In Model-View-ViewModel (MVVM) patterns, the Model tier remains the ground-truth authority housing actual persistent representations or data access structures, which the ViewModel layer observes and transforms."
+        },
+        {
+            question: "Which of the following statements regarding UI design in Android is true?",
+            options: [
+                "The proper use of transitions will always make the UI of an application more engaging.",
+                "The use of floating labels in form fields is mandatory in Material Design.",
+                "Some Jetpack Compose UI components apply subtle animation transitions by default."
+            ],
+            correctIndex: 2,
+            explanation: "Jetpack Compose embeds native interface updates into foundational Material objects, such as standard button and canvas interaction elements tracking selection triggers via integrated tactile ripple effect behaviors."
+        },
+
+        // --- 15 NEW EXTENSION QUESTIONS ---
+        {
+            question: "In Kotlin, what is the key functional difference between a 'List' and a 'MutableList'?",
+            options: [
+                "List objects are inherently thread-safe, whereas MutableList objects are always unsafe.",
+                "A List provides read-only access to elements without exposed manipulation methods, while a MutableList supports runtime adding, removing, and updating elements.",
+                "List elements are saved onto disk storage pipelines, while MutableList objects reside only within volatile hardware caches."
+            ],
+            correctIndex: 1,
+            explanation: "Kotlin strictly enforces read-only access controls at compile-time via structural types. A `List` interface exposes read operations, while structural modifications require the `MutableList` implementation."
+        },
+        {
+            question: "Consider Kotlin's 'Null Safety' mechanics. What occurs when compiling code containing a double-bang (!!) operator on a null object instance?",
+            options: [
+                "The compiler substitutes a safe blank instance automatically to avoid runtime instability.",
+                "The application will explicitly throw a NullPointerException at runtime if the targeting reference resolves to null.",
+                "The compiler safely skips compiling the containing block entirely to protect execution loops."
+            ],
+            correctIndex: 1,
+            explanation: "The double-bang operator (`!!`) manually overrides compiler warnings, forcing value treatment as non-null. If that object evaluates to null at runtime, an immediate `NullPointerException` occurs."
+        },
+        {
+            question: "What primary utility does Jetpack Compose 'State Hoisting' offer to software architects?",
+            options: [
+                "It automatically backs up system UI values directly inside local SQLite disk records.",
+                "It relocates state variables up the tree to parent containers to make child elements stateless, highly reusable, and easily testable.",
+                "It secures component classes from vulnerability attacks by encrypting state tracking variables."
+            ],
+            correctIndex: 2,
+            explanation: "State Hoisting moves tracking parameters up to the caller node. This shifts structural items into easily controlled stateless components, simplifying target state validation testing."
+        },
+        {
+            question: "When managing Room databases, why are 'Database Migrations' explicitly required when updating data class properties?",
+            options: [
+                "To optimize query data transfer speeds across cloud interfaces.",
+                "To provide the framework instructions to transform existing disk table schemas without deleting valuable existing application user records.",
+                "To refresh local internal application cache layers over automated runtime pipelines."
+            ],
+            correctIndex: 1,
+            explanation: "Altering persistent schema structures like adding entity variables triggers data tracking errors. Instantiating precise `Migration` objects dictates how SQLite alters structures without wiping user databases."
+        },
+        {
+            question: "Which Coroutine Dispatcher is optimized for heavy local database transactions, complex disk interactions, or external networking payloads?",
+            options: [
+                "Dispatchers.Main",
+                "Dispatchers.IO",
+                "Dispatchers.Default"
+            ],
+            correctIndex: 1,
+            explanation: "`Dispatchers.IO` scales out dynamic thread pools specifically allocated to absorb file system latency blocking, web requests, or database storage transactions."
+        },
+        {
+            question: "In Kotlin Coroutines, what is the primary structural difference between the 'launch' and 'async' builders?",
+            options: [
+                "launch blocks execute synchronously on the main thread, while async targets background dispatchers.",
+                "launch is a fire-and-forget builder that does not return a result, whereas async returns a Deferred object that can be awaited via .await().",
+                "launch cannot catch exceptions, while async handles them automatically."
+            ],
+            correctIndex: 1,
+            explanation: "`launch` outputs a `Job` tracking token without passing execution results back. `async` delivers a `Deferred<T>` value object, allowing async processing loops to fetch data values back with `.await()`."
+        },
+        {
+            question: "To protect an Android application from Reverse Engineering attacks, which tool is commonly configured to shrink, obfuscate, and optimize Java/Kotlin bytecode?",
+            options: [
+                "Retrofit Optimization Engine",
+                "R8 / ProGuard",
+                "Room Schema Compiler"
+            ],
+            correctIndex: 1,
+            explanation: "`R8` and `ProGuard` compress system build footprints by stripping unused code pathways and obfuscating readable package paths into short strings, reducing reverse-engineering clarity."
+        },
+        {
+            question: "Which Android component should be used to execute long-running background tasks that require persistent visibility to the user via a status bar notification?",
+            options: [
+                "A Foreground Service",
+                "An IntentFilter BroadcastReceiver",
+                "An Independent Coroutine Scope"
+            ],
+            correctIndex: 0,
+            explanation: "Tasks requiring continuous processing context independently of active screens use `Foreground Services`. This requires a status notification to signal active resource consumption."
+        },
+        {
+            question: "What role does a 'Repository' class perform within a modern Android clean-architecture configuration?",
+            options: [
+                "It directly generates UI component nodes to simplify view bindings.",
+                "It abstracts access to diverse data pools (e.g., swapping between web servers or local caching) while providing a clean API to ViewModels.",
+                "It intercept lifecycle steps to alter core hardware configuration definitions."
+            ],
+            correctIndex: 1,
+            explanation: "The Repository pattern encapsulates data storage interactions. It acts as an arbiter sourcing network values or local disk storage assets behind a unified API layer used by ViewModels."
+        },
+        {
+            question: "When using Jetpack Compose navigation, how should sensitive, complex parameters be passed securely between destinations?",
+            options: [
+                "By appending long serialized raw strings directly into route paths.",
+                "By passing a unique minimal lookup identifier (like a primary key) and fetching the data from a shared source of truth at the destination.",
+                "By writing parameter records into static application class parameters."
+            ],
+            correctIndex: 1,
+            explanation: "Passing verbose object strings via deep-link tracking lines exposes data vectors and breaks navigation limits. The cleanest pattern passes minimalist key tags, allowing the destination to fetch data from the Model layer."
+        },
+        {
+            question: "What is the security hazard associated with leaving the 'android:debuggable' flag enabled inside a production AndroidManifest configuration?",
+            options: [
+                "It increases compilation sizes across standard build operations.",
+                "It permits external debugger connections, allowing malicious actors to inspect app memory and step through execution steps.",
+                "It prevents local network assets from connecting to encrypted web endpoints."
+            ],
+            correctIndex: 1,
+            explanation: "Leaving debugging active allows external instrumentation systems to dock onto the running application process, exposing class logic, device files, and runtime variables."
+        },
+        {
+            question: "What design pattern feature prevents common memory leak vulnerabilities when configuring ViewModel structures?",
+            options: [
+                "ViewModels must never hold direct references to activities, fragments, or views that contain UI Context references.",
+                "ViewModels must always use thread locks for variable access controls.",
+                "ViewModels should reside completely inside isolated independent application classes."
+            ],
+            correctIndex: 0,
+            explanation: "ViewModels survive activity lifecycles across configurations. If a ViewModel references an Activity instance, that Activity cannot be garbage collected during a rotation change, leaking memory."
+        },
+        {
+            question: "When storing sensitive encryption keys, access credentials, or authentication tokens locally on an Android device, which storage mechanism is most secure?",
+            options: [
+                "Standard SharedPreferences using clear text configurations.",
+                "The Android Keystore system paired with EncryptedSharedPreferences.",
+                "A standard public text file nested within external storage folders."
+            ],
+            correctIndex: 1,
+            explanation: "The `Android Keystore` isolates crypto assets within hardware-backed chips. `EncryptedSharedPreferences` wraps standard key-value storage using these cryptographic keys."
+        },
+        {
+            question: "Which standard mechanism is used to regularly monitor and report network state updates or hardware connectivity status changes inside an Android application?",
+            options: [
+                "ConnectivityManager via NetworkCallback registrations",
+                "Explicitly looped background tasks checking internet endpoints",
+                "Automated Room Database table listener operations"
+            ],
+            correctIndex: 0,
+            explanation: "Registering a `NetworkCallback` handler through the system `ConnectivityManager` gives developers event-driven alerts regarding network connectivity state modifications, eliminating polling overhead."
+        },
+        {
+            question: "What does Kotlin's 'lazy' initialization property delegate do?",
+            options: [
+                "It evaluates object instantiation logic on a random background thread.",
+                "It defers object instantiation until the property is accessed for the first time, caching the result for subsequent calls.",
+                "It marks properties as eligible for automated cleanup loops during low memory conditions."
+            ],
+            correctIndex: 1,
+            explanation: "The `lazy` property delegate delays resource instantiation routines until execution calls hit that variable reference, avoiding upfront initialization costs during app launch."
+        }
+    ];
+
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let incorrectAnswers = 0;
+
+    // Component Bindings
+    const progressIndicator = document.getElementById('progress-indicator');
+    const questionText = document.getElementById('question-text');
+    const codeSnippetContainer = document.getElementById('code-snippet-container');
+    const optionsContainer = document.getElementById('options-container');
+    const explanationContainer = document.getElementById('explanation-container');
+    const nextButton = document.getElementById('next-btn');
+    const gameContainer = document.getElementById('game-container');
+    const resultsScreen = document.getElementById('results-screen');
+    const finalScore = document.getElementById('final-score');
+    const performanceSummary = document.getElementById('performance-summary');
+    const restartButton = document.getElementById('restart-btn');
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function updateScoreTracker() {
+        const correctEl = document.getElementById('correct-count');
+        const incorrectEl = document.getElementById('incorrect-count');
+
+        if (correctEl.textContent !== String(score)) {
+            correctEl.textContent = score;
+            const parent = correctEl.parentElement;
+            parent.classList.remove('pop-animation');
+            void parent.offsetWidth; // Trigger reflow
+            parent.classList.add('pop-animation');
+        }
+
+        if (incorrectEl.textContent !== String(incorrectAnswers)) {
+            incorrectEl.textContent = incorrectAnswers;
+            const parent = incorrectEl.parentElement;
+            parent.classList.remove('pop-animation');
+            void parent.offsetWidth; // Trigger reflow
+            parent.classList.add('pop-animation');
+        }
+    }
+
+    function initQuiz() {
+        // Shallow copy and shuffle the original questions array
+        currentQuestions = [...quizData];
+        shuffleArray(currentQuestions);
+        
+        currentQuestionIndex = 0;
+        score = 0;
+        incorrectAnswers = 0;
+        
+        // Reset score badges without animations triggering during initialization
+        document.getElementById('correct-count').textContent = '0';
+        document.getElementById('incorrect-count').textContent = '0';
+        document.getElementById('correct-count').parentElement.classList.remove('pop-animation');
+        document.getElementById('incorrect-count').parentElement.classList.remove('pop-animation');
+
+        resultsScreen.style.display = 'none';
+        gameContainer.style.display = 'block';
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        nextButton.disabled = true;
+        explanationContainer.style.display = 'none';
+        explanationContainer.className = 'feedback-box';
+        optionsContainer.innerHTML = '';
+        codeSnippetContainer.innerHTML = '';
+
+        const currentData = currentQuestions[currentQuestionIndex];
+        progressIndicator.textContent = `Question ${currentQuestionIndex + 1} of ${currentQuestions.length}`;
+        questionText.textContent = currentData.question;
+
+        if (currentData.code) {
+            const preElement = document.createElement('pre');
+            preElement.textContent = currentData.code;
+            codeSnippetContainer.appendChild(preElement);
+        }
+
+        currentData.options.forEach((option, index) => {
+            const li = document.createElement('li');
+            li.className = 'option-item';
+            
+            const button = document.createElement('button');
+            button.className = 'option-btn';
+            button.textContent = option;
+            button.addEventListener('click', () => evaluateAnswer(index));
+            
+            li.appendChild(button);
+            optionsContainer.appendChild(li);
+        });
+
+        // Trigger micro fade-in animations on the question card components
+        questionText.classList.remove('fade-in');
+        void questionText.offsetWidth;
+        questionText.classList.add('fade-in');
+
+        if (currentData.code) {
+            codeSnippetContainer.classList.remove('fade-in');
+            void codeSnippetContainer.offsetWidth;
+            codeSnippetContainer.classList.add('fade-in');
+        }
+
+        optionsContainer.classList.remove('fade-in');
+        void optionsContainer.offsetWidth;
+        optionsContainer.classList.add('fade-in');
+    }
+
+    function evaluateAnswer(selectedIndex) {
+        const currentData = currentQuestions[currentQuestionIndex];
+        const correctIndex = currentData.correctIndex;
+        const optionButtons = optionsContainer.querySelectorAll('.option-btn');
+
+        optionButtons.forEach((btn) => btn.disabled = true);
+
+        if (selectedIndex === correctIndex) {
+            score++;
+            optionButtons[selectedIndex].classList.add('selected-correct');
+            explanationContainer.textContent = `Correct! ${currentData.explanation}`;
+            explanationContainer.classList.add('correct');
+        } else {
+            incorrectAnswers++;
+            optionButtons[selectedIndex].classList.add('selected-incorrect');
+            optionButtons[correctIndex].classList.add('reveal-correct');
+            explanationContainer.textContent = `Incorrect. ${currentData.explanation}`;
+            explanationContainer.classList.add('incorrect');
+        }
+
+        updateScoreTracker();
+
+        nextButton.disabled = false;
+        if (currentQuestionIndex === currentQuestions.length - 1) {
+            nextButton.textContent = "Finish Examination";
+        } else {
+            nextButton.textContent = "Next Question";
+        }
+    }
+
+    function handleNextRoute() {
+        if (currentQuestionIndex < currentQuestions.length - 1) {
+            currentQuestionIndex++;
+            loadQuestion();
+        } else {
+            showEvaluationSummary();
+        }
+    }
+
+    function showEvaluationSummary() {
+        gameContainer.style.display = 'none';
+        resultsScreen.style.display = 'block';
+        finalScore.textContent = `${score} / ${currentQuestions.length}`;
+        
+        const calculationRatio = score / currentQuestions.length;
+        if (calculationRatio >= 0.85) {
+            performanceSummary.textContent = "Excellent work! You demonstrate strong technical proficiency across both architectural patterns and memory management constructs.";
+        } else if (calculationRatio >= 0.60) {
+            performanceSummary.textContent = "Good baseline understanding. Consider reviewing coroutine dispatchers and lifecycle constraints to further solidify your knowledge base.";
+        } else {
+            performanceSummary.textContent = "Targeted review recommended. Focus on tracking the architectural flow of variables between ViewModels and persistent storage nodes.";
+        }
+    }
+
+    nextButton.addEventListener('click', handleNextRoute);
+    restartButton.addEventListener('click', initQuiz);
+
+    // Theme Management
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+    const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+    // Check system preference or localStorage
+    if (localStorage.getItem('color-theme') === 'dark' || 
+        (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.body.classList.add('dark-theme');
+        themeToggleLightIcon.style.display = 'block';
+        themeToggleDarkIcon.style.display = 'none';
+    } else {
+        document.body.classList.remove('dark-theme');
+        themeToggleLightIcon.style.display = 'none';
+        themeToggleDarkIcon.style.display = 'block';
+    }
+
+    themeToggleBtn.addEventListener('click', function() {
+        if (document.body.classList.contains('dark-theme')) {
+            document.body.classList.remove('dark-theme');
+            localStorage.setItem('color-theme', 'light');
+            themeToggleLightIcon.style.display = 'none';
+            themeToggleDarkIcon.style.display = 'block';
+        } else {
+            document.body.classList.add('dark-theme');
+            localStorage.setItem('color-theme', 'dark');
+            themeToggleLightIcon.style.display = 'block';
+            themeToggleDarkIcon.style.display = 'none';
+        }
+    });
+
+    // Bootstrap execution entry point
+    document.addEventListener('DOMContentLoaded', initQuiz);
+</script>
+
+</body>
+</html>

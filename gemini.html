@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIT2081 - Gemini AI Integration Guide</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --correct: #22c55e;
+            --incorrect: #ef4444;
+            --correct-bg: #dcfce7;
+            --correct-text: #14532d;
+            --correct-feedback-bg: #f0fdf4;
+            --correct-feedback-text: #166534;
+            --incorrect-bg: #fee2e2;
+            --incorrect-text: #7f1d1d;
+            --incorrect-feedback-bg: #fef2f2;
+            --incorrect-feedback-text: #991b1b;
+            --option-hover-bg: #f5f3ff;
+            --pre-bg: #0f172a;
+            --pre-text: #f8fafc;
+            --accent: #ec4899;
+            --accent-light: #fdf2f8;
+        }
+
+        body.dark-theme {
+            --primary: #818cf8;
+            --primary-hover: #6366f1;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-light: #94a3b8;
+            --border: #334155;
+            --correct: #4ade80;
+            --incorrect: #f87171;
+            --correct-bg: #064e3b;
+            --correct-text: #a7f3d0;
+            --correct-feedback-bg: #022c22;
+            --correct-feedback-text: #6ee7b7;
+            --incorrect-bg: #7f1d1d;
+            --incorrect-text: #fecaca;
+            --incorrect-feedback-bg: #450a0a;
+            --incorrect-feedback-text: #fca5a5;
+            --option-hover-bg: #2e3b52;
+            --pre-bg: #090d16;
+            --pre-text: #f1f5f9;
+            --accent: #f472b6;
+            --accent-light: #500724;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            padding: 10px 0;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 10px;
+            right: 0;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            color: var(--text);
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .theme-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .nav-tab {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-tab:hover {
+            color: var(--primary);
+            background-color: var(--option-hover-bg);
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            background-color: var(--option-hover-bg);
+            border-bottom: 2px solid var(--primary);
+            border-radius: 6px 6px 0 0;
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        h2 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-top: 0;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+
+        pre {
+            background-color: var(--pre-bg);
+            color: var(--pre-text);
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: "Fira Code", Consolas, Monaco, monospace;
+            font-size: 0.9rem;
+            margin: 15px 0;
+            border: 1px solid var(--border);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        code {
+            font-family: "Fira Code", Consolas, Monaco, monospace;
+            font-size: 0.9rem;
+            background-color: var(--option-hover-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--primary);
+        }
+
+        pre code {
+            padding: 0;
+            background-color: transparent;
+            color: inherit;
+            font-size: inherit;
+        }
+
+        /* Flow diagram styled boxes */
+        .diagram-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin: 25px 0;
+            padding: 20px;
+            background: var(--option-hover-bg);
+            border-radius: 12px;
+            border: 1px dashed var(--primary);
+        }
+
+        .diagram-node {
+            width: 85%;
+            max-width: 420px;
+            text-align: center;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border: 2px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+        }
+
+        .diagram-node:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .node-ui {
+            background: var(--card-bg);
+            border-color: #f59e0b;
+            color: #d97706;
+        }
+        body.dark-theme .node-ui { color: #fbbf24; }
+
+        .node-vm-action {
+            background: var(--card-bg);
+            border-color: #3b82f6;
+            color: #2563eb;
+        }
+        body.dark-theme .node-vm-action { color: #60a5fa; }
+
+        .node-room-fetch {
+            background: var(--card-bg);
+            border-color: #10b981;
+            color: #059669;
+        }
+        body.dark-theme .node-room-fetch { color: #34d399; }
+
+        .node-api-call {
+            background: var(--card-bg);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .node-ui-recompose {
+            background: var(--card-bg);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .diagram-arrow {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            font-weight: bold;
+        }
+
+        /* Flow list styling */
+        .flow-step {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 12px;
+            align-items: flex-start;
+        }
+
+        .flow-step-num {
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+
+        .flow-step-desc {
+            font-size: 0.95rem;
+        }
+
+        .flow-step-desc strong {
+            color: var(--primary);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-right: 5px;
+            text-transform: uppercase;
+        }
+
+        .badge-loading {
+            background-color: #fef3c7;
+            color: #d97706;
+            border: 1px solid #fde68a;
+        }
+
+        .badge-error {
+            background-color: var(--incorrect-feedback-bg);
+            color: var(--incorrect-text);
+            border: 1px solid var(--incorrect-bg);
+        }
+
+        .badge-success {
+            background-color: var(--correct-feedback-bg);
+            color: var(--correct-text);
+            border: 1px solid var(--correct-bg);
+        }
+
+        .note-box {
+            background-color: var(--option-hover-bg);
+            border-left: 4px solid var(--primary);
+            padding: 12px 18px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg id="theme-toggle-dark-icon" class="theme-icon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+            <svg id="theme-toggle-light-icon" class="theme-icon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" style="display: none;"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.46 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 100 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+        </button>
+        <h1>FIT2081 Gemini AI Integration</h1>
+        <p style="color: var(--text-light)">Generative AI SDK & Personalization Workflows</p>
+    </header>
+
+    <nav class="nav-tabs">
+        <a href="fit2081quiz.html" class="nav-tab">Practice Quiz</a>
+        <a href="architecture.html" class="nav-tab">Architecture Reference</a>
+        <a href="openfda.html" class="nav-tab">OpenFDA Lookup</a>
+        <a href="gemini.html" class="nav-tab active">Gemini AI</a>
+    </nav>
+
+    <main>
+        <section class="section-card">
+            <h2>What is Gemini?</h2>
+            <p><strong>Gemini</strong> is Google's large language model (LLM). This application uses the official **Gemini Android SDK** (<code>com.google.ai.client.generativeai</code>), which interfaces with Google AI Studio via an API key to execute prompt operations.</p>
+        </section>
+
+        <section class="section-card">
+            <h2>Step 1 — The Model is initialized in the ViewModel</h2>
+            <p>In <code>MedCoachViewModel.kt</code>, the <code>GenerativeModel</code> is created once when the ViewModel is instantiated. It is reused for every request rather than recreated on every tap:</p>
+            <pre><code>private val generativeModel = GenerativeModel(
+    modelName = "gemini-2.0-flash",  // Which Gemini model to use
+    apiKey = "YOUR_API_KEY"           // Your key from aistudio.google.com
+)</code></pre>
+        </section>
+
+        <section class="section-card">
+            <h2>Step 2 — User taps "Generate Tip"</h2>
+            <p>Inside the UI layout (<code>MedCoachScreen.kt</code>), a button triggers the request. It is automatically disabled while the model state is loading to prevent duplicate requests:</p>
+            <pre><code>Button(
+    onClick = { medCoachViewModel.generateTip(patientId) },
+    enabled = geminiState !is GeminiState.Loading
+) {
+    Text("Generate Tip")
+}</code></pre>
+        </section>
+
+        <section class="section-card">
+            <h2>Step 3 — ViewModel builds a personalized prompt</h2>
+            <p>Instead of passing raw user text inputs, the ViewModel gathers a patient's medication list directly from Room and designs a custom contextual prompt:</p>
+            <pre><code>fun generateTip(patientId: String) {
+    _geminiState.value = GeminiState.Loading
+
+    viewModelScope.launch(Dispatchers.IO) {
+        // First fetch the patient's medications from Room
+        val medications = medicationRepository
+            .getMedicationsForPatient(patientId)
+            .first()  // One-shot collection — takes first emission and cancels
+
+        val medNames = if (medications.isNotEmpty())
+            medications.joinToString(", ") { it.name }  // e.g. "Metformin, Lisinopril, Panadol"
+        else
+            "no medications currently recorded"
+
+        val prompt = """
+            You are a supportive medication coach. The patient is currently taking: $medNames.
+            Generate a short (2-3 sentence), encouraging and personalised medication adherence tip.
+            Make it specific to their medications where possible. Be warm, practical, and positive.
+            Do not include disclaimers or suggest seeing a doctor.
+        """.trimIndent()
+        
+        // Next: API call execution...
+    }
+}</code></pre>
+            <div class="note-box">
+                <strong>One-Shot flow collection:</strong> <code>.first()</code> takes the initial list payload emitted by the Flow and immediately stops observing, preventing ongoing loops during state updates.
+            </div>
+        </section>
+
+        <section class="section-card">
+            <h2>Step 4 — The actual API call</h2>
+            <p>The SDK wraps prompt text and fires an asynchronous REST request to Google's server:</p>
+            <pre><code>val response = generativeModel.generateContent(
+    content { text(prompt) }  // DSL builder wrapping text in the request schema
+)
+
+response.text?.let { tip ->
+    // success — tip contains the generated text response
+}</code></pre>
+            
+            <p>Under the hood, the SDK makes an HTTPS <code>POST</code> request to the endpoint:</p>
+            <pre><code>POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=YOUR_KEY</code></pre>
+            
+            <p>Using a JSON body like this:</p>
+            <pre><code class="language-json">{
+  "contents": [{
+    "parts": [{ "text": "You are a supportive medication coach..." }]
+  }]
+}</code></pre>
+            
+            <p>And receives candidate responses:</p>
+            <pre><code class="language-json">{
+  "candidates": [{
+    "content": {
+      "parts": [{ "text": "Taking Metformin consistently with meals is key..." }]
+    }
+  }]
+}</code></pre>
+        </section>
+
+        <section class="section-card">
+            <h2>Step 5 — Tip is saved to Room</h2>
+            <p>To persist generated history, the ViewModel inserts the output tip directly into the <code>medcoach_tips</code> SQLite table via its repository:</p>
+            <pre><code>val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date())
+tipRepository.insertTip(
+    MedCoachTip(
+        patientId = patientId,
+        tipText = tip.trim(),
+        timestamp = timestamp
+    )
+)
+_geminiState.value = GeminiState.Success(tip.trim())</code></pre>
+            <p>This allows historical logs to display persistently, even across application shutdowns.</p>
+        </section>
+
+        <section class="section-card">
+            <h2>Step 6 — UI reacts via StateFlow</h2>
+            <p>Inside the UI screen (<code>MedCoachScreen.kt</code>), a conditional state block processes the StateFlow values:</p>
+            <pre><code>when (val state = geminiState) {
+    is GeminiState.Idle -> {}  // Empty state
+
+    is GeminiState.Loading -> {
+        CircularProgressIndicator()
+        Text("Generating your personalised tip...")
+    }
+
+    is GeminiState.Error -> {
+        Card(...) { Text(state.message) }  // Error message display
+    }
+
+    is GeminiState.Success -> {
+        Card(colors = primaryContainer) {
+            Text("Your Personalised Tip")
+            Text(state.tip)          // The generated text
+            Text("✓ Saved to your tip history")
+        }
+    }
+}</code></pre>
+        </section>
+
+        <section class="section-card">
+            <h2>End-to-End Execution Flow</h2>
+            <div class="diagram-container">
+                <div class="diagram-node node-ui">User taps "Generate Tip" in Composable Screen</div>
+                <div class="diagram-arrow">↓</div>
+                <div class="diagram-node node-vm-action">ViewModel updates StateFlow to <span class="badge badge-loading">Loading</span></div>
+                <div class="diagram-arrow">↓</div>
+                <div class="diagram-node node-vm-action">viewModelScope launches coroutine on Dispatchers.IO</div>
+                <div class="diagram-arrow">↓</div>
+                <div class="diagram-node node-room-fetch">Fetches medications list from Room DB via one-shot .first()</div>
+                <div class="diagram-arrow">↓</div>
+                <div class="diagram-node node-vm-action">Constructs personalized prompt template with drug lists</div>
+                <div class="diagram-arrow">↓</div>
+                <div class="diagram-node node-api-call">generativeModel.generateContent(prompt) performs HTTPS POST</div>
+                <div class="diagram-arrow">↓</div>
+                <div class="diagram-node node-io-dispatcher">Receives JSON reply and parses candidate text properties</div>
+                <div class="diagram-arrow">↓</div>
+                <div class="diagram-node node-room-fetch">Inserts MedCoachTip entity record with Date string to SQLite DB</div>
+                <div class="diagram-arrow">↓</div>
+                <div class="diagram-node node-vm-action">Sets StateFlow result state to <span class="badge badge-success">Success(tip)</span></div>
+                <div class="diagram-arrow">↓</div>
+                <div class="diagram-node node-ui-recompose">UI recomposes showing results; tipHistory Flow increments tip counts</div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    // Theme Management
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+    const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+    // Check system preference or localStorage
+    if (localStorage.getItem('color-theme') === 'dark' || 
+        (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.body.classList.add('dark-theme');
+        themeToggleLightIcon.style.display = 'block';
+        themeToggleDarkIcon.style.display = 'none';
+    } else {
+        document.body.classList.remove('dark-theme');
+        themeToggleLightIcon.style.display = 'none';
+        themeToggleDarkIcon.style.display = 'block';
+    }
+
+    themeToggleBtn.addEventListener('click', function() {
+        if (document.body.classList.contains('dark-theme')) {
+            document.body.classList.remove('dark-theme');
+            localStorage.setItem('color-theme', 'light');
+            themeToggleLightIcon.style.display = 'none';
+            themeToggleDarkIcon.style.display = 'block';
+        } else {
+            document.body.classList.add('dark-theme');
+            localStorage.setItem('color-theme', 'dark');
+            themeToggleLightIcon.style.display = 'block';
+            themeToggleDarkIcon.style.display = 'none';
+        }
+    });
+</script>
+
+</body>
+</html>

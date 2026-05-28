@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIT2081 - OpenFDA Drug Lookup Guide</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --correct: #22c55e;
+            --incorrect: #ef4444;
+            --correct-bg: #dcfce7;
+            --correct-text: #14532d;
+            --correct-feedback-bg: #f0fdf4;
+            --correct-feedback-text: #166534;
+            --incorrect-bg: #fee2e2;
+            --incorrect-text: #7f1d1d;
+            --incorrect-feedback-bg: #fef2f2;
+            --incorrect-feedback-text: #991b1b;
+            --option-hover-bg: #f5f3ff;
+            --pre-bg: #0f172a;
+            --pre-text: #f8fafc;
+            --accent: #0ea5e9;
+            --accent-light: #e0f2fe;
+        }
+
+        body.dark-theme {
+            --primary: #818cf8;
+            --primary-hover: #6366f1;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-light: #94a3b8;
+            --border: #334155;
+            --correct: #4ade80;
+            --incorrect: #f87171;
+            --correct-bg: #064e3b;
+            --correct-text: #a7f3d0;
+            --correct-feedback-bg: #022c22;
+            --correct-feedback-text: #6ee7b7;
+            --incorrect-bg: #7f1d1d;
+            --incorrect-text: #fecaca;
+            --incorrect-feedback-bg: #450a0a;
+            --incorrect-feedback-text: #fca5a5;
+            --option-hover-bg: #2e3b52;
+            --pre-bg: #090d16;
+            --pre-text: #f1f5f9;
+            --accent: #38bdf8;
+            --accent-light: #0c4a6e;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            padding: 10px 0;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 10px;
+            right: 0;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            color: var(--text);
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .theme-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .nav-tab {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-tab:hover {
+            color: var(--primary);
+            background-color: var(--option-hover-bg);
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            background-color: var(--option-hover-bg);
+            border-bottom: 2px solid var(--primary);
+            border-radius: 6px 6px 0 0;
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        h2 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-top: 0;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+        }
+
+        pre {
+            background-color: var(--pre-bg);
+            color: var(--pre-text);
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: "Fira Code", Consolas, Monaco, monospace;
+            font-size: 0.9rem;
+            margin: 15px 0;
+            border: 1px solid var(--border);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        code {
+            font-family: "Fira Code", Consolas, Monaco, monospace;
+            font-size: 0.9rem;
+            background-color: var(--option-hover-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--primary);
+        }
+
+        pre code {
+            padding: 0;
+            background-color: transparent;
+            color: inherit;
+            font-size: inherit;
+        }
+
+        /* Flow diagram styled boxes */
+        .diagram-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin: 25px 0;
+            padding: 20px;
+            background: var(--option-hover-bg);
+            border-radius: 12px;
+            border: 1px dashed var(--primary);
+        }
+
+        .diagram-node {
+            width: 85%;
+            max-width: 380px;
+            text-align: center;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border: 2px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .diagram-node:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .node-ui {
+            background: var(--card-bg);
+            border-color: #f59e0b;
+            color: #d97706;
+        }
+
+        body.dark-theme .node-ui {
+            color: #fbbf24;
+        }
+
+        .node-vm-action {
+            background: var(--card-bg);
+            border-color: #3b82f6;
+            color: #2563eb;
+        }
+
+        body.dark-theme .node-vm-action {
+            color: #60a5fa;
+        }
+
+        .node-io-dispatcher {
+            background: var(--card-bg);
+            border-color: var(--incorrect);
+            color: var(--incorrect);
+        }
+
+        .node-api-call {
+            background: var(--card-bg);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .node-ui-recompose {
+            background: var(--card-bg);
+            border-color: #10b981;
+            color: #059669;
+        }
+
+        body.dark-theme .node-ui-recompose {
+            color: #34d399;
+        }
+
+        .diagram-arrow {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            font-weight: bold;
+        }
+
+        /* Flow list styling */
+        .flow-step {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 12px;
+            align-items: flex-start;
+        }
+
+        .flow-step-num {
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+
+        .flow-step-desc {
+            font-size: 0.95rem;
+        }
+
+        .flow-step-desc strong {
+            color: var(--primary);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-right: 5px;
+            text-transform: uppercase;
+        }
+
+        .badge-loading {
+            background-color: #fef3c7;
+            color: #d97706;
+            border: 1px solid #fde68a;
+        }
+
+        .badge-error {
+            background-color: var(--incorrect-feedback-bg);
+            color: var(--incorrect-text);
+            border: 1px solid var(--incorrect-bg);
+        }
+
+        .badge-success {
+            background-color: var(--correct-feedback-bg);
+            color: var(--correct-text);
+            border: 1px solid var(--correct-bg);
+        }
+
+        .note-box {
+            background-color: var(--option-hover-bg);
+            border-left: 4px solid var(--primary);
+            padding: 12px 18px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">
+                <svg id="theme-toggle-dark-icon" class="theme-icon" fill="currentColor" viewBox="0 0 20 20"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                </svg>
+                <svg id="theme-toggle-light-icon" class="theme-icon" fill="currentColor" viewBox="0 0 20 20"
+                    xmlns="http://www.w3.org/2000/svg" style="display: none;">
+                    <path
+                        d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.46 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 100 2h1z"
+                        fill-rule="evenodd" clip-rule="evenodd"></path>
+                </svg>
+            </button>
+            <h1>FIT2081 OpenFDA Integration</h1>
+            <p style="color: var(--text-light)">REST API Networking & Thread Management</p>
+        </header>
+
+        <nav class="nav-tabs">
+            <a href="fit2081quiz.html" class="nav-tab">Practice Quiz</a>
+            <a href="architecture.html" class="nav-tab">Architecture Reference</a>
+            <a href="openfda.html" class="nav-tab active">OpenFDA Lookup</a>
+            <a href="gemini.html" class="nav-tab">Gemini AI</a>
+        </nav>
+
+        <main>
+            <section class="section-card">
+                <h2>The 3-Layer Pattern (Lab Alignment)</h2>
+                <p>In this architecture (matching the lab's RatesRepository pattern exactly), data flows cleanly across
+                    three structured tiers, keeping network endpoints, database schemas, and presentation logic
+                    completely isolated.</p>
+
+                <div class="diagram-container">
+                    <div class="diagram-node node-ui">MedCoachViewModel</div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-vm-action">OpenFdaRepository</div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-api-call">OpenFdaService (Retrofit interface)</div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-ui-recompose">OpenFDA API (https://api.fda.gov)</div>
+                </div>
+
+                <div class="note-box">
+                    <strong>Architectural Rule:</strong> Each layer only communicates with the one directly below it.
+                    The UI screen observes StateFlow in the ViewModel, the ViewModel calls the Repository, the
+                    Repository queries the Retrofit Service, and Retrofit executes network requests.
+                </div>
+            </section>
+
+            <section class="section-card">
+                <h2>Layer 1 — The Data Models (OpenFdaResponse.kt)</h2>
+                <p>Data models map JSON response payloads returned by OpenFDA directly into Kotlin data structures. The
+                    <strong>Gson</strong> JSON converter handles this translation automatically at runtime.</p>
+                <pre><code>data class OpenFdaResponse(
+    @SerializedName("results") val results: List&lt;DrugLabel&gt;?
+)
+
+data class DrugLabel(
+    @SerializedName("purpose") val purpose: List&lt;String&gt;?,
+    @SerializedName("warnings") val warnings: List&lt;String&gt;?,
+    @SerializedName("dosage_and_administration") val dosageAndAdministration: List&lt;String&gt;?,
+    @SerializedName("active_ingredient") val activeIngredient: List&lt;String&gt;?,
+    @SerializedName("indications_and_usage") val indicationsAndUsage: List&lt;String&gt;?
+)</code></pre>
+
+                <p>When OpenFDA returns a JSON payload like this:</p>
+                <pre><code class="language-json">{
+  "results": [
+    {
+      "purpose": ["For temporary relief of pain"],
+      "warnings": ["Do not exceed recommended dose"],
+      ...
+    }
+  ]
+}</code></pre>
+
+                <p>Gson deserializes it directly into:</p>
+                <pre><code>OpenFdaResponse(
+  results = listOf(
+    DrugLabel(
+      purpose = listOf("For temporary relief of pain"),
+      warnings = listOf("Do not exceed recommended dose"),
+      ...
+    )
+  )
+)</code></pre>
+
+                <div class="note-box">
+                    <strong>Field Mapping:</strong> The <code>@SerializedName</code> annotations dictate which JSON keys
+                    map to which Kotlin properties (e.g. JSON key <code>"dosage_and_administration"</code> translates
+                    directly to Kotlin property <code>dosageAndAdministration</code>).
+                </div>
+            </section>
+
+            <section class="section-card">
+                <h2>Layer 2 — Retrofit Service Interface (OpenFdaService.kt)</h2>
+                <p>The Retrofit Service is a declarative interface mapping URL routes to functions. Retrofit generates
+                    the network client implementation at compile time.</p>
+                <pre><code>interface OpenFdaService {
+
+    @GET("drug/label.json")  // Path appended to the Base URL
+    suspend fun searchDrug(
+        @Query("search") search: String,      // Becomes: ?search=metformin
+        @Query("limit") limit: Int = 1        // Becomes: &amp;limit=1
+    ): Response&lt;OpenFdaResponse&gt;              // Wraps raw response &amp; HTTP metadata
+
+    companion object {
+        private const val BASE_URL = "https://api.fda.gov/"
+
+        fun create(): OpenFdaService {
+            val retrofit = Retrofit.Builder()
+                .baseUrl(BASE_URL)
+                .addConverterFactory(GsonConverterFactory.create())  // JSON to Kotlin Parser
+                .build()
+            return retrofit.create(OpenFdaService::class.java)  // Generates class implementation
+        }
+    }
+}</code></pre>
+
+                <p>When invoking:
+                    <code>apiService.searchDrug(search = "openfda.generic_name:metformin", limit = 1)</code>, Retrofit
+                    automatically performs the following actions:</p>
+                <div class="flow-step">
+                    <div class="flow-step-num">1</div>
+                    <div class="flow-step-desc">Builds the full HTTP URL:
+                        <code>https://api.fda.gov/drug/label.json?search=openfda.generic_name:metformin&amp;limit=1</code>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-step-num">2</div>
+                    <div class="flow-step-desc">Executes the HTTPS <code>GET</code> request asynchronously in the
+                        background.</div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-step-num">3</div>
+                    <div class="flow-step-desc">Extracts the JSON payload and parses it using the Gson Converter
+                        Factory.</div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-step-num">4</div>
+                    <div class="flow-step-desc">Wraps the result in a <code>Response&lt;OpenFdaResponse&gt;</code>
+                        containing status code metadata.</div>
+                </div>
+
+                <div class="note-box">
+                    <strong>Thread Safety:</strong> The <code>suspend</code> keyword delegates background execution
+                    handling to Retrofit internally. Calling this method from a coroutine scope will not block the main
+                    UI thread.
+                </div>
+            </section>
+
+            <section class="section-card">
+                <h2>Layer 3 — The Repository (OpenFdaRepository.kt)</h2>
+                <p>The Repository serves as the abstraction boundary, hiding API service details and exposing a cleaner
+                    interface to the ViewModel. It matches the lab's RatesRepository pattern exactly.</p>
+                <pre><code>class OpenFdaRepository {
+    private val apiService = OpenFdaService.create()
+
+    suspend fun searchDrug(search: String): OpenFdaResponse? {
+        return apiService.searchDrug(search = search, limit = 1).body()
+    }
+}</code></pre>
+                <p>The <code>.body()</code> call extracts the parsed model data. If the HTTP request fails (e.g. 404 Not
+                    Found or 500 Server Error), <code>.body()</code> evaluates directly to <code>null</code>.</p>
+
+                <p><strong>Abstraction Goals:</strong></p>
+                <ul>
+                    <li>Keeps the ViewModel clean and focused solely on UI state management.</li>
+                    <li>Provides a localized placement to add caches, request logging, or data conversions later.</li>
+                    <li>Conforms to MVVM guidelines by acting as the single source of truth for its data type.</li>
+                </ul>
+            </section>
+
+            <section class="section-card">
+                <h2>Layer 4 — The ViewModel (MedCoachViewModel.kt)</h2>
+                <p>The ViewModel invokes Repository methods and exposes observable UI state pipelines to composable
+                    screens.</p>
+                <pre><code>fun lookupDrug(drugName: String) {
+    if (drugName.isBlank()) return
+    mutableDrugLookupState.value = DrugLookupState.Loading  // UI shows progress spinner
+
+    viewModelScope.launch {  // Launches async coroutine execution
+        val name = drugName.trim().lowercase()
+
+        // Try 3 strategies in order — stop at first success
+        val result = tryRetrofitFetch("openfda.generic_name:$name")
+            ?: tryRetrofitFetch("openfda.brand_name:$name")
+            ?: tryRetrofitFetch(name)
+
+        mutableDrugLookupState.value = if (result != null)
+            DrugLookupState.Success(result)
+        else
+            DrugLookupState.Error("No information found...")
+    }
+}</code></pre>
+
+                <p>The helper <code>tryRetrofitFetch</code> executes queries and maps data: </p>
+                <pre><code>private suspend fun tryRetrofitFetch(searchQuery: String): DrugInfo? {
+    return try {
+        // Call repository — same pattern as lab's repository.getRate()
+        val response = openFdaRepository.searchDrug(search = searchQuery)
+        val label = response?.results?.firstOrNull() ?: return null
+
+        // Helper to safely extract array fields
+        fun field(values: List&lt;String&gt;?): String =
+            values?.firstOrNull()?.take(600)?.trim() ?: "Not available"
+
+        // Map DrugLabel → DrugInfo (UI-friendly format)
+        DrugInfo(
+            purpose = field(label.purpose),
+            warnings = field(label.warnings),
+            dosageAndAdmin = field(label.dosageAndAdministration),
+            activeIngredient = field(label.activeIngredient),
+            indicationsAndUsage = field(label.indicationsAndUsage)
+        )
+
+    } catch (e: retrofit2.HttpException) {
+        null  // 404 = not found, try next strategy
+    } catch (e: Exception) {
+        null  // network error, try next strategy
+    }
+}</code></pre>
+                <div class="note-box">
+                    <strong>Sequential Chaining:</strong> The Elvis operator (<code>?:</code>) chain executes strategies
+                    in sequence: Generic Name search → Brand Name search → Free-text search. If all fail, it yields a
+                    <code>null</code> output mapping to an Error state in the UI.
+                </div>
+            </section>
+
+            <section class="section-card">
+                <h2>The Full Flow End-to-End</h2>
+                <div class="diagram-container">
+                    <div class="diagram-node node-ui">User types "Metformin" &amp; taps Search</div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-vm-action">MedCoachScreen triggers lookupDrug("Metformin")</div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-vm-action">ViewModel updates state to <span
+                            class="badge badge-loading">Loading</span></div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-ui-recompose">UI recomposes to render CircularProgressIndicator</div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-vm-action">viewModelScope.launch starts background coroutine execution
+                    </div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-api-call">tryRetrofitFetch("openfda.generic_name:metformin") is called
+                    </div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-api-call">
+                        openFdaRepository.searchDrug("openfda.generic_name:metformin") delegates down</div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-api-call">apiService.searchDrug(...) builds URL and performs HTTPS GET
+                    </div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-io-dispatcher">OpenFDA responds with JSON results list</div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-io-dispatcher">Retrofit + Gson parses JSON directly to OpenFdaResponse
+                        object</div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-vm-action">Repository returns body response payload</div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-vm-action">ViewModel maps output fields to a clean DrugInfo object
+                    </div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-vm-action">StateFlow state is set to <span
+                            class="badge badge-success">Success(drugInfo)</span></div>
+                    <div class="diagram-arrow">↓</div>
+                    <div class="diagram-node node-ui-recompose">UI collects update and recomposes to display 5-field
+                        detail card</div>
+                </div>
+                <p style="font-size: 0.95rem; margin-top: 15px;">If a search yields an HTTP 404 response, Retrofit
+                    throws a <code>HttpException</code>. The catch blocks catch this, return <code>null</code>, and
+                    trigger the next fallback URL in the chain seamlessly without user interaction.</p>
+            </section>
+            <p>
+                "Factories encapsulate object creation. Instead of scattering construction logic throughout the app, a
+                factory handles it in one place. For example, PatientViewModel needs Context, but we don't want every
+                screen to know how to pass it. The Factory pattern lets us write viewModel(factory =
+                PatientViewModel.Factory(context)) instead of manually constructing the ViewModel everywhere. Similarly,
+                AppDatabase uses a singleton factory to ensure only one database instance exists, preventing concurrency
+                bugs."
+            </p>
+        </main>
+    </div>
+
+    <script>
+        // Theme Management
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+        const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+        // Check system preference or localStorage
+        if (localStorage.getItem('color-theme') === 'dark' ||
+            (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.body.classList.add('dark-theme');
+            themeToggleLightIcon.style.display = 'block';
+            themeToggleDarkIcon.style.display = 'none';
+        } else {
+            document.body.classList.remove('dark-theme');
+            themeToggleLightIcon.style.display = 'none';
+            themeToggleDarkIcon.style.display = 'block';
+        }
+
+        themeToggleBtn.addEventListener('click', function () {
+            if (document.body.classList.contains('dark-theme')) {
+                document.body.classList.remove('dark-theme');
+                localStorage.setItem('color-theme', 'light');
+                themeToggleLightIcon.style.display = 'none';
+                themeToggleDarkIcon.style.display = 'block';
+            } else {
+                document.body.classList.add('dark-theme');
+                localStorage.setItem('color-theme', 'dark');
+                themeToggleLightIcon.style.display = 'block';
+                themeToggleDarkIcon.style.display = 'none';
+            }
+        });
+    </script>
+
+</body>
+
+</html>
